@@ -92,3 +92,30 @@ body {
         transform: rotate(360deg);
     }
 }
+button{
+    padding: 10px 20px;
+    font-size: 16px;
+    color: white;
+    background: rgba(255, 255, 255, 0.2); /* Semi-transparent background */
+    backdrop-filter: blur(8px); /* Blurs what is behind the button */
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 8px;
+}
+.Panel {
+    border: 1px solid rgba(255, 255, 255, 0.3); /* White border dikhane ke liye */
+    backdrop-filter: blur(40px);
+    border-radius: 12px;
+    margin: 40px auto; /* Ye poore table ko screen ke bilkul center mein layega */
+    padding: 15px 25px;
+    border-spacing: 12px; /* Buttons ke beech mein sahi gap ke liye */
+    color: white;
+}
+
+.heading {
+    margin: 0;
+    text-align: center; /* Heading ko table ke beech mein lane ke liye */
+}
+
+td {
+    text-align: center;
+}
