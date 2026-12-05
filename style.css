@@ -16,34 +16,46 @@ body {
 /* Mobile background */
 
 @media (max-width: 768px) {
-    /* Aapka purana mobile code yahan rahega... */
-    
+    /* 1. Ye aapka purana code hai jo upar ke 3 boxes ko ek ke niche ek rakhta hai */
+    body {
+        background-image: url("images/mobile_background.png");
+        background-position: center top;
+        background-repeat: no-repeat;
+        background-color: #080B2A;
+        background-size: cover;
+    }
+    .header {
+        flex-direction: column;
+        align-items: center;
+    }
+    .middel_icon {
+        margin: 24px 0;
+    }
+
+    /* 2. Ye sirf Panel wale table ko frame ke andar fit rakhne ke liye hai */
     .Panel {
-        width: 90%; /* Mobile screen ke hisaab se width set karega */
+        width: 90%;
         margin: 20px auto;
         padding: 15px 10px;
-        display: block; /* Table ko flexible banayega */
+        display: block;
     }
-
     .Panel tr {
         display: flex;
-        flex-wrap: wrap; /* Buttons jagah kam hone par automatically niche wali line mein aa jayenge */
+        flex-wrap: wrap;
         justify-content: center;
         align-items: center;
-        gap: 10px; /* Buttons ke beech barabar space */
+        gap: 10px;
     }
-
     .Panel td {
         display: block;
     }
-
-    /* Q/A text ko poori line dene ke liye taaki buttons uske niche ache se set hon */
     .Panel tr:nth-child(2) td:first-child {
         width: 100%;
         font-weight: bold;
         margin-bottom: 5px;
     }
 }
+
 /* now making the overview stylish and also very good and also it is in the left cornor  */
 .header{
     display: flex;
