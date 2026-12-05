@@ -16,19 +16,32 @@ body {
 /* Mobile background */
 
 @media (max-width: 768px) {
-    body {
-        background-image: url("images/mobile_background.png");
-        background-position: center top;
-        background-repeat: no-repeat;
-        background-color: #080B2A;
-        background-size: cover;
+    /* Aapka purana mobile code yahan rahega... */
+    
+    .Panel {
+        width: 90%; /* Mobile screen ke hisaab se width set karega */
+        margin: 20px auto;
+        padding: 15px 10px;
+        display: block; /* Table ko flexible banayega */
     }
-    .header {
-    flex-direction: column;
-    align-items: center;
+
+    .Panel tr {
+        display: flex;
+        flex-wrap: wrap; /* Buttons jagah kam hone par automatically niche wali line mein aa jayenge */
+        justify-content: center;
+        align-items: center;
+        gap: 10px; /* Buttons ke beech barabar space */
     }
-    .middel_icon {
-    margin: 24px 0;
+
+    .Panel td {
+        display: block;
+    }
+
+    /* Q/A text ko poori line dene ke liye taaki buttons uske niche ache se set hon */
+    .Panel tr:nth-child(2) td:first-child {
+        width: 100%;
+        font-weight: bold;
+        margin-bottom: 5px;
     }
 }
 /* now making the overview stylish and also very good and also it is in the left cornor  */
