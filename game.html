@@ -1,0 +1,1576 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="tokyo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hallownest Type — FreeType Studio</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cinzel, Inter, JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* =========================================================================
+           THEME TOKENS: Tokyo Night & Catppuccin Mocha
+        ========================================================================= */
+        :root,
+        html[data-theme="tokyo"] {
+            --bg-base: #1a1b26;
+            --bg-deep: #13141c;
+            --bg-glow-1: rgba(122, 162, 247, 0.22);
+            --bg-glow-2: rgba(187, 154, 247, 0.18);
+            --bg-glow-3: rgba(125, 207, 255, 0.14);
+            --glass-bg: rgba(30, 32, 48, 0.56);
+            --glass-bg-strong: rgba(24, 26, 40, 0.72);
+            --glass-border: rgba(255, 255, 255, 0.14);
+            --glass-border-inner: rgba(255, 255, 255, 0.06);
+            --glass-shadow: 0 24px 60px -15px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            --text-primary: #e2e8f8;
+            --text-secondary: #9aa5ce;
+            --text-muted: #565f89;
+            --accent-1: #7aa2f7;
+            --accent-2: #7dcfff;
+            --accent-3: #bb9af7;
+            --soul-glow: rgba(125, 207, 255, 0.45);
+            --good: #9ece6a;
+            --good-bg: rgba(158, 206, 106, 0.16);
+            --good-border: rgba(158, 206, 106, 0.42);
+            --bad: #f7768e;
+            --bad-bg: rgba(247, 118, 142, 0.16);
+            --bad-border: rgba(247, 118, 142, 0.42);
+        }
+
+        html[data-theme="catppuccin"] {
+            --bg-base: #1e1e2e;
+            --bg-deep: #11111b;
+            --bg-glow-1: rgba(203, 166, 247, 0.22);
+            --bg-glow-2: rgba(137, 220, 235, 0.18);
+            --bg-glow-3: rgba(180, 190, 254, 0.15);
+            --glass-bg: rgba(49, 50, 68, 0.56);
+            --glass-bg-strong: rgba(30, 30, 46, 0.74);
+            --glass-border: rgba(255, 255, 255, 0.13);
+            --glass-border-inner: rgba(255, 255, 255, 0.06);
+            --glass-shadow: 0 24px 60px -15px rgba(17, 17, 27, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+            --text-primary: #cdd6f4;
+            --text-secondary: #a6adc8;
+            --text-muted: #6c7086;
+            --accent-1: #cba6f7;
+            --accent-2: #89dceb;
+            --accent-3: #b4befe;
+            --soul-glow: rgba(203, 166, 247, 0.45);
+            --good: #a6e3a1;
+            --good-bg: rgba(166, 227, 161, 0.16);
+            --good-border: rgba(166, 227, 161, 0.42);
+            --bad: #f38ba8;
+            --bad-bg: rgba(243, 139, 168, 0.16);
+            --bad-border: rgba(243, 139, 168, 0.42);
+        }
+
+        /* =========================================================================
+           BASE LAYOUT & MACOS GOLDEN GATE FROSTED GLASS
+        ========================================================================= */
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: var(--text-primary);
+            background:
+                radial-gradient(ellipse 75% 55% at 18% 12%, var(--bg-glow-1), transparent 65%),
+                radial-gradient(ellipse 65% 50% at 85% 22%, var(--bg-glow-2), transparent 65%),
+                radial-gradient(ellipse 70% 60% at 50% 95%, var(--bg-glow-3), transparent 70%),
+                linear-gradient(160deg, var(--bg-base) 0%, var(--bg-deep) 100%);
+            background-attachment: fixed;
+            transition: background 0.45s ease, color 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        .font-display {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+
+        .font-mono-code {
+            font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+        }
+
+        #sporeCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .gg-glass {
+            background: var(--glass-bg);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+            transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+        }
+
+        .gg-glass-subtle {
+            background: var(--glass-bg-strong);
+            backdrop-filter: blur(16px) saturate(145%);
+            -webkit-backdrop-filter: blur(16px) saturate(145%);
+            border: 1px solid var(--glass-border-inner);
+        }
+
+        .text-sec { color: var(--text-secondary); }
+        .text-mut { color: var(--text-muted); }
+        .accent-text { color: var(--accent-2); }
+
+        .accent-btn {
+            background: linear-gradient(135deg, var(--accent-2) 0%, var(--accent-1) 55%, var(--accent-3) 100%);
+            color: #0e101a;
+            box-shadow: 0 8px 24px -6px var(--soul-glow), inset 0 1px 0 rgba(255, 255, 255, 0.5);
+        }
+
+        .accent-btn:hover {
+            filter: brightness(1.08);
+            transform: translateY(-1px);
+            box-shadow: 0 12px 30px -6px var(--soul-glow), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+        }
+
+        .accent-btn:active {
+            transform: translateY(0px) scale(0.985);
+        }
+
+        .theme-btn {
+            color: var(--text-secondary);
+        }
+
+        .theme-btn.active {
+            background: linear-gradient(135deg, var(--accent-2), var(--accent-1));
+            color: #0e101a;
+            box-shadow: 0 2px 12px -2px var(--soul-glow);
+        }
+
+        .soul-track {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .soul-fill {
+            background: linear-gradient(90deg, var(--accent-3), var(--accent-1), var(--accent-2));
+            box-shadow: 0 0 16px var(--soul-glow);
+            transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .corner-flourish {
+            position: absolute;
+            width: 28px;
+            height: 28px;
+            pointer-events: none;
+            color: var(--accent-2);
+            opacity: 0.55;
+        }
+
+        #typingInput {
+            background: rgba(12, 13, 22, 0.34);
+            border: 1px solid var(--glass-border-inner);
+            color: var(--text-primary);
+            caret-color: var(--accent-2);
+            resize: none;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        #typingInput:focus {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 0 3px rgba(125, 207, 255, 0.14), inset 0 1px 10px rgba(0, 0, 0, 0.28);
+            background: rgba(12, 13, 22, 0.44);
+        }
+
+        #typingInput.aura-active {
+            border-color: var(--accent-2);
+            box-shadow: 0 0 22px -2px var(--soul-glow), 0 0 0 3px rgba(125, 207, 255, 0.22), inset 0 1px 10px rgba(0, 0, 0, 0.28);
+        }
+
+        .soul-fill.aura-boost {
+            box-shadow: 0 0 24px 2px var(--soul-glow);
+            filter: brightness(1.15);
+        }
+
+        body.zen-mode #statsBar,
+        body.zen-mode #sparklineCard,
+        body.zen-mode #statusHint {
+            opacity: 0;
+            pointer-events: none;
+            max-height: 0;
+            margin: 0;
+            padding-top: 0;
+            padding-bottom: 0;
+            overflow: hidden;
+            transform: translateY(-8px);
+        }
+
+        #statsBar,
+        #sparklineCard {
+            transition: opacity 0.35s ease, max-height 0.4s ease, transform 0.35s ease, margin 0.35s ease, padding 0.35s ease;
+            max-height: 220px;
+        }
+
+        .zen-btn.active {
+            background: linear-gradient(135deg, var(--accent-3), var(--accent-1));
+            color: #0e101a;
+            box-shadow: 0 2px 12px -2px var(--soul-glow);
+        }
+
+        .pb-crown {
+            background: linear-gradient(135deg, rgba(250, 204, 21, 0.22), rgba(234, 179, 8, 0.14));
+            border: 1px solid rgba(250, 204, 21, 0.48);
+            color: #fde047;
+        }
+
+        #typingInput::placeholder {
+            color: var(--text-muted);
+        }
+
+        .word-chip {
+            border: 1px solid transparent;
+            transition: transform 0.15s ease, filter 0.15s ease;
+        }
+
+        .word-chip:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.12);
+        }
+
+        .word-chip.correct {
+            background: var(--good-bg);
+            border-color: var(--good-border);
+            color: var(--good);
+        }
+
+        .word-chip.incorrect {
+            background: var(--bad-bg);
+            border-color: var(--bad-border);
+            color: var(--bad);
+        }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.16); border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.26); }
+
+        /* =========================================================================
+           HELIUM BROWSER-STYLE CINEMATIC WELCOME TRANSITION
+        ========================================================================= */
+        #welcomeOverlay {
+            position: fixed;
+            inset: 0;
+            z-index: 60;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            overflow: hidden;
+            background: rgba(14, 15, 24, 0.78);
+            backdrop-filter: blur(44px) saturate(180%);
+            -webkit-backdrop-filter: blur(44px) saturate(180%);
+            transition:
+                opacity 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+                filter 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        html[data-theme="catppuccin"] #welcomeOverlay {
+            background: rgba(20, 20, 32, 0.8);
+        }
+
+        #welcomeOverlay.exiting {
+            opacity: 0;
+            transform: scale(1.08);
+            filter: blur(22px);
+            pointer-events: none;
+        }
+
+        #welcomeOverlay.hidden-overlay {
+            display: none;
+        }
+
+        .helium-orb {
+            position: absolute;
+            border-radius: 9999px;
+            pointer-events: none;
+            filter: blur(68px);
+            will-change: transform, opacity;
+        }
+
+        .helium-orb-1 {
+            width: min(68vw, 560px);
+            height: min(68vw, 560px);
+            top: -12%;
+            left: -8%;
+            background: radial-gradient(circle, rgba(122, 162, 247, 0.38) 0%, rgba(125, 207, 255, 0.16) 45%, transparent 72%);
+            animation: orbDrift1 14s ease-in-out infinite;
+        }
+
+        .helium-orb-2 {
+            width: min(64vw, 520px);
+            height: min(64vw, 520px);
+            bottom: -14%;
+            right: -6%;
+            background: radial-gradient(circle, rgba(187, 154, 247, 0.36) 0%, rgba(247, 118, 142, 0.14) 45%, transparent 72%);
+            animation: orbDrift2 16s ease-in-out infinite;
+        }
+
+        .helium-orb-3 {
+            width: min(52vw, 420px);
+            height: min(52vw, 420px);
+            top: 22%;
+            right: 16%;
+            background: radial-gradient(circle, rgba(125, 207, 255, 0.28) 0%, rgba(122, 162, 247, 0.12) 50%, transparent 75%);
+            animation: orbDrift3 12s ease-in-out infinite;
+        }
+
+        .helium-orb-4 {
+            width: min(46vw, 380px);
+            height: min(46vw, 380px);
+            bottom: 16%;
+            left: 14%;
+            background: radial-gradient(circle, rgba(247, 118, 142, 0.2) 0%, rgba(187, 154, 247, 0.14) 50%, transparent 74%);
+            animation: orbDrift4 15s ease-in-out infinite;
+        }
+
+        html[data-theme="catppuccin"] .helium-orb-1 {
+            background: radial-gradient(circle, rgba(203, 166, 247, 0.38) 0%, rgba(180, 190, 254, 0.16) 45%, transparent 72%);
+        }
+        html[data-theme="catppuccin"] .helium-orb-2 {
+            background: radial-gradient(circle, rgba(137, 220, 235, 0.34) 0%, rgba(245, 194, 231, 0.14) 45%, transparent 72%);
+        }
+        html[data-theme="catppuccin"] .helium-orb-3 {
+            background: radial-gradient(circle, rgba(180, 190, 254, 0.28) 0%, rgba(137, 220, 235, 0.12) 50%, transparent 75%);
+        }
+        html[data-theme="catppuccin"] .helium-orb-4 {
+            background: radial-gradient(circle, rgba(243, 139, 168, 0.22) 0%, rgba(203, 166, 247, 0.14) 50%, transparent 74%);
+        }
+
+        @keyframes orbDrift1 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.8; }
+            50% { transform: translate(60px, 40px) scale(1.12); opacity: 1; }
+        }
+        @keyframes orbDrift2 {
+            0%, 100% { transform: translate(0, 0) scale(1.04); opacity: 0.78; }
+            50% { transform: translate(-55px, -35px) scale(0.92); opacity: 0.96; }
+        }
+        @keyframes orbDrift3 {
+            0%, 100% { transform: translate(0, 0) scale(0.94); opacity: 0.65; }
+            50% { transform: translate(-40px, 48px) scale(1.15); opacity: 0.92; }
+        }
+        @keyframes orbDrift4 {
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.62; }
+            50% { transform: translate(45px, -42px) scale(1.1); opacity: 0.88; }
+        }
+
+        .helium-ribbon {
+            position: absolute;
+            width: 140vw;
+            height: 200px;
+            pointer-events: none;
+            filter: blur(42px);
+            opacity: 0.32;
+            transform-origin: center;
+            will-change: transform, opacity;
+        }
+
+        .helium-ribbon-1 {
+            top: 18%;
+            left: -20%;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-2) 30%, var(--accent-3) 65%, transparent 100%);
+            transform: rotate(-18deg) translateY(0);
+            animation: ribbonSweep1 18s ease-in-out infinite;
+        }
+
+        .helium-ribbon-2 {
+            bottom: 20%;
+            left: -20%;
+            height: 150px;
+            background: linear-gradient(90deg, transparent 0%, var(--accent-3) 35%, var(--accent-1) 70%, transparent 100%);
+            transform: rotate(15deg) translateY(0);
+            animation: ribbonSweep2 22s ease-in-out infinite;
+        }
+
+        @keyframes ribbonSweep1 {
+            0%, 100% { transform: rotate(-18deg) translate(-4%, -20px); opacity: 0.24; }
+            50% { transform: rotate(-14deg) translate(4%, 28px); opacity: 0.42; }
+        }
+
+        @keyframes ribbonSweep2 {
+            0%, 100% { transform: rotate(15deg) translate(4%, 18px); opacity: 0.22; }
+            50% { transform: rotate(11deg) translate(-4%, -26px); opacity: 0.38; }
+        }
+
+        .helium-ring-wrap {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            pointer-events: none;
+        }
+
+        .helium-ring {
+            position: absolute;
+            border-radius: 9999px;
+            border: 1px solid rgba(255, 255, 255, 0.09);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.02) inset;
+            will-change: transform, opacity;
+        }
+
+        .helium-ring-1 {
+            width: min(82vw, 480px);
+            height: min(82vw, 480px);
+            border-top-color: var(--accent-2);
+            border-right-color: transparent;
+            opacity: 0.45;
+            animation: ringSpinCW 36s linear infinite, ringPulse 8s ease-in-out infinite;
+        }
+
+        .helium-ring-2 {
+            width: min(94vw, 620px);
+            height: min(94vw, 620px);
+            border-bottom-color: var(--accent-3);
+            border-left-color: transparent;
+            opacity: 0.32;
+            animation: ringSpinCCW 48s linear infinite, ringPulse 10s ease-in-out infinite reverse;
+        }
+
+        .helium-ring-3 {
+            width: min(110vw, 780px);
+            height: min(110vw, 780px);
+            border-style: dashed;
+            border-color: rgba(255, 255, 255, 0.08);
+            opacity: 0.38;
+            animation: ringSpinCW 72s linear infinite;
+        }
+
+        @keyframes ringSpinCW {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes ringSpinCCW {
+            from { transform: rotate(360deg); }
+            to { transform: rotate(0deg); }
+        }
+
+        @keyframes ringPulse {
+            0%, 100% { transform: scale(0.98); opacity: 0.28; }
+            50% { transform: scale(1.03); opacity: 0.5; }
+        }
+
+        .helium-sparkle {
+            position: absolute;
+            border-radius: 9999px;
+            background: rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 12px 2px var(--soul-glow);
+            pointer-events: none;
+            animation: sparkleFloat var(--dur, 9s) ease-in-out infinite var(--delay, 0s);
+        }
+
+        @keyframes sparkleFloat {
+            0% { transform: translateY(18px) scale(0.6); opacity: 0; }
+            25% { opacity: 0.78; }
+            75% { opacity: 0.65; }
+            100% { transform: translateY(-65px) scale(1.1); opacity: 0; }
+        }
+
+        .vessel-halo {
+            position: relative;
+        }
+
+        .vessel-halo::before {
+            content: "";
+            position: absolute;
+            inset: -12px;
+            border-radius: 2rem;
+            background: radial-gradient(circle, var(--soul-glow) 0%, transparent 70%);
+            opacity: 0.6;
+            filter: blur(14px);
+            animation: haloPulse 4.5s ease-in-out infinite;
+            pointer-events: none;
+        }
+
+        @keyframes haloPulse {
+            0%, 100% { transform: scale(0.92); opacity: 0.45; }
+            50% { transform: scale(1.14); opacity: 0.85; }
+        }
+
+        .shimmer-btn {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .shimmer-btn::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 80%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent 0%, rgba(255, 255, 255, 0.55) 50%, transparent 100%);
+            transform: skewX(-20deg);
+            transition: left 0.75s cubic-bezier(0.16, 1, 0.3, 1);
+            pointer-events: none;
+        }
+
+        .shimmer-btn:hover::after {
+            left: 140%;
+        }
+
+        .helium-stagger {
+            opacity: 0;
+            transform: translateY(26px) scale(0.94);
+            filter: blur(10px);
+            transition:
+                opacity 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.15s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1.15s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        #welcomeOverlay.revealed .helium-stagger {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0px);
+        }
+
+        .delay-1 { transition-delay: 180ms; }
+        .delay-2 { transition-delay: 520ms; }
+        .delay-3 { transition-delay: 880ms; }
+        .delay-4 { transition-delay: 1240ms; }
+        .delay-5 { transition-delay: 1580ms; }
+
+        .studio-stage {
+            opacity: 0;
+            transform: translateY(22px) scale(0.96);
+            filter: blur(6px);
+            transition:
+                opacity 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+                transform 1.1s cubic-bezier(0.16, 1, 0.3, 1),
+                filter 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        body.studio-ready .studio-stage {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            filter: blur(0px);
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen relative">
+
+    <!-- Ambient Floating Spores Canvas -->
+    <canvas id="sporeCanvas" aria-hidden="true"></canvas>
+
+    <!-- =====================================================================
+         HELIUM BROWSER-STYLE CINEMATIC WELCOME OVERLAY
+    ====================================================================== -->
+    <div id="welcomeOverlay" role="dialog" aria-modal="true" aria-label="Welcome to Hallownest Type">
+        <div class="helium-orb helium-orb-1" aria-hidden="true"></div>
+        <div class="helium-orb helium-orb-2" aria-hidden="true"></div>
+        <div class="helium-orb helium-orb-3" aria-hidden="true"></div>
+        <div class="helium-orb helium-orb-4" aria-hidden="true"></div>
+
+        <div class="helium-ribbon helium-ribbon-1" aria-hidden="true"></div>
+        <div class="helium-ribbon helium-ribbon-2" aria-hidden="true"></div>
+
+        <div class="helium-ring-wrap" aria-hidden="true">
+            <div class="helium-ring helium-ring-1"></div>
+            <div class="helium-ring helium-ring-2"></div>
+            <div class="helium-ring helium-ring-3"></div>
+        </div>
+
+        <div id="welcomeSparkles" class="absolute inset-0 pointer-events-none" aria-hidden="true"></div>
+
+        <div class="relative z-10 flex flex-col items-center text-center px-7 py-11 max-w-md w-full gg-glass rounded-3xl">
+            <div class="helium-stagger delay-1 vessel-halo w-24 h-24 rounded-3xl gg-glass-subtle flex items-center justify-center mb-6">
+                <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" style="color: var(--accent-2); position: relative; z-index: 1;" aria-hidden="true">
+                    <path d="M20 10C14 18 14 27 20 31C14 39 18 53 32 55C46 53 50 39 44 31C50 27 50 18 44 10C40 19 37 22 32 22C27 22 24 19 20 10Z" stroke-linejoin="round" fill="rgba(255,255,255,0.06)"/>
+                    <circle cx="25" cy="38" r="4" fill="currentColor" stroke="none"/>
+                    <circle cx="39" cy="38" r="4" fill="currentColor" stroke="none"/>
+                </svg>
+            </div>
+
+            <h1 class="helium-stagger delay-2 font-display text-3xl sm:text-4xl font-bold tracking-wider">
+                Hallownest Type
+            </h1>
+            <p class="helium-stagger delay-3 text-xs sm:text-sm uppercase tracking-[0.26em] accent-text font-semibold mt-2">
+                FreeType Studio
+            </p>
+            <p class="helium-stagger delay-3 text-sm sm:text-base text-sec mt-4 leading-relaxed max-w-xs">
+                Enter the sanctuary. Type your own story&mdash;100 words, pure focus.
+            </p>
+
+            <button id="enterSanctuaryBtn" type="button" class="helium-stagger delay-4 shimmer-btn mt-8 px-9 py-3.5 rounded-full text-sm font-bold tracking-wide accent-btn transition-all flex items-center gap-2.5 cursor-pointer">
+                <span>Enter Sanctuary</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14"></path>
+                    <path d="m12 5 7 7-7 7"></path>
+                </svg>
+            </button>
+
+            <span class="helium-stagger delay-5 mt-5 text-[11px] text-mut tracking-widest uppercase">
+                Press Enter or click to begin
+            </span>
+        </div>
+    </div>
+
+    <!-- =====================================================================
+         HEADER
+    ====================================================================== -->
+    <header class="studio-stage w-full max-w-5xl mx-auto px-4 sm:px-6 pt-6 pb-4 flex flex-wrap items-center justify-between gap-4 relative z-10">
+        <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl gg-glass flex items-center justify-center shrink-0">
+                <svg width="32" height="32" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="1.8" style="color: var(--accent-2);" aria-hidden="true">
+                    <path d="M11 6C8 10 8 15 11 17C8 22 10 30 18 31C26 30 28 22 25 17C28 15 28 10 25 6C23 11 21 13 18 13C15 13 13 11 11 6Z" stroke-linejoin="round"/>
+                    <circle cx="14.2" cy="21.5" r="2.2" fill="currentColor" stroke="none"/>
+                    <circle cx="21.8" cy="21.5" r="2.2" fill="currentColor" stroke="none"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="font-display text-lg sm:text-xl font-bold tracking-wider leading-tight">Hallownest Type</h2>
+                <p class="text-[11px] text-sec tracking-wide uppercase">FreeType Studio &bull; 100 Words</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <div class="gg-glass rounded-xl p-1 flex items-center gap-1" role="group" aria-label="Theme Switcher">
+                <button type="button" data-theme-set="tokyo" class="theme-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                    Tokyo Night
+                </button>
+                <button type="button" data-theme-set="catppuccin" class="theme-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer">
+                    Catppuccin Mocha
+                </button>
+            </div>
+
+            <button id="replayIntroBtn" type="button" class="gg-glass px-3 py-2 rounded-xl text-xs font-semibold text-sec hover:text-white transition-all flex items-center gap-1.5 cursor-pointer" title="Replay Welcome Intro">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-2);" aria-hidden="true">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+                    <path d="M3 3v5h5"></path>
+                </svg>
+                <span class="hidden sm:inline">Replay Intro</span>
+            </button>
+
+            <button id="zenModeBtn" type="button" class="zen-btn gg-glass px-3 py-2 rounded-xl text-xs font-semibold text-sec hover:text-white transition-all flex items-center gap-1.5 cursor-pointer" title="Toggle Focus Zen Mode">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9"></circle>
+                    <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+                <span class="hidden sm:inline">Zen Mode</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- =====================================================================
+         MAIN STUDIO WORKSPACE
+    ====================================================================== -->
+    <main class="studio-stage flex-1 w-full max-w-5xl mx-auto px-4 sm:px-6 pb-12 flex flex-col gap-5 relative z-10">
+
+        <!-- Live Stats Bar -->
+        <section id="statsBar" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3" aria-label="Live typing statistics">
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold">Words</span>
+                <div class="mt-0.5 flex items-baseline gap-1">
+                    <span id="liveWords" class="font-mono-code text-xl sm:text-2xl font-bold accent-text">0</span>
+                    <span class="text-xs text-mut font-mono-code">/ 100</span>
+                </div>
+            </div>
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold">Gross WPM</span>
+                <span id="liveWpm" class="mt-0.5 font-mono-code text-xl sm:text-2xl font-bold">0</span>
+            </div>
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold">Net WPM</span>
+                <span id="liveNetWpm" class="mt-0.5 font-mono-code text-xl sm:text-2xl font-bold" style="color: var(--good);">0</span>
+            </div>
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold">CPM</span>
+                <span id="liveCpm" class="mt-0.5 font-mono-code text-xl sm:text-2xl font-bold">0</span>
+            </div>
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold">Timer</span>
+                <span id="liveTimer" class="mt-0.5 font-mono-code text-xl sm:text-2xl font-bold">0:00</span>
+            </div>
+            <div class="gg-glass rounded-2xl px-4 py-3 flex flex-col items-center sm:items-start">
+                <span class="text-[10px] uppercase tracking-widest text-sec font-semibold flex items-center gap-1">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="color: #fde047;" aria-hidden="true">
+                        <path d="M5 16 3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"></path>
+                    </svg>
+                    Best Net
+                </span>
+                <span id="pbDisplay" class="mt-0.5 font-mono-code text-xl sm:text-2xl font-bold" style="color: #fde047;">--</span>
+            </div>
+        </section>
+
+        <!-- Live WPM Sparkline Graph + Focus Aura Streak Badge -->
+        <section id="sparklineCard" class="gg-glass rounded-2xl px-4 py-3 sm:px-5 flex flex-wrap items-center justify-between gap-4">
+            <div class="flex items-center gap-3">
+                <div id="focusAuraBadge" class="gg-glass-subtle rounded-xl px-3 py-1.5 flex items-center gap-2 text-xs font-semibold text-sec transition-all">
+                    <span id="focusDot" class="inline-block w-2 h-2 rounded-full" style="background: var(--text-muted);"></span>
+                    <span id="focusLabel">Aura: Calm</span>
+                </div>
+                <div class="text-xs font-mono-code text-sec">
+                    Streak: <span id="liveStreak" class="font-bold accent-text">0</span>
+                </div>
+            </div>
+            <div class="flex-1 min-w-[180px] h-10 flex items-center">
+                <svg id="liveSparkline" width="320" height="40" viewBox="0 0 320 40" preserveAspectRatio="none" class="w-full h-10" aria-label="Live WPM sparkline graph">
+                    <defs>
+                        <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.32"></stop>
+                            <stop offset="100%" stop-color="currentColor" stop-opacity="0"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path id="liveSparkArea" d="" fill="url(#sparkGrad)" style="color: var(--accent-2);"></path>
+                    <path id="liveSparkLine" d="" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-2);"></path>
+                </svg>
+            </div>
+        </section>
+
+        <!-- TYPING VIEW -->
+        <section id="typingView" class="gg-glass rounded-3xl p-5 sm:p-7 relative">
+            <svg class="corner-flourish top-3 left-3" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+                <path d="M2 24V6C2 3.79 3.79 2 6 2H24"></path>
+                <circle cx="6" cy="6" r="1.8" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <svg class="corner-flourish top-3 right-3" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" style="transform: scaleX(-1);" aria-hidden="true">
+                <path d="M2 24V6C2 3.79 3.79 2 6 2H24"></path>
+                <circle cx="6" cy="6" r="1.8" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <svg class="corner-flourish bottom-3 left-3" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" style="transform: scaleY(-1);" aria-hidden="true">
+                <path d="M2 24V6C2 3.79 3.79 2 6 2H24"></path>
+                <circle cx="6" cy="6" r="1.8" fill="currentColor" stroke="none"></circle>
+            </svg>
+            <svg class="corner-flourish bottom-3 right-3" width="28" height="28" viewBox="0 0 28 28" fill="none" stroke="currentColor" stroke-width="1.5" style="transform: scale(-1, -1);" aria-hidden="true">
+                <path d="M2 24V6C2 3.79 3.79 2 6 2H24"></path>
+                <circle cx="6" cy="6" r="1.8" fill="currentColor" stroke="none"></circle>
+            </svg>
+
+            <div class="mb-4 px-1">
+                <div class="flex items-center justify-between text-xs mb-2">
+                    <span class="font-display tracking-wider text-sec uppercase flex items-center gap-1.5">
+                        <span class="inline-block w-2 h-2 rounded-full" style="background: var(--accent-2); box-shadow: 0 0 8px var(--soul-glow);"></span>
+                        Soul Vessel
+                    </span>
+                    <span id="progressPercent" class="font-mono-code text-sec">0% &bull; 100 words remaining</span>
+                </div>
+                <div class="soul-track h-2.5 w-full rounded-full">
+                    <div id="progressBar" class="soul-fill h-full rounded-full" style="width: 0%;"></div>
+                </div>
+            </div>
+
+            <textarea
+                id="typingInput"
+                rows="8"
+                spellcheck="false"
+                autocomplete="off"
+                autocorrect="off"
+                autocapitalize="off"
+                class="w-full rounded-2xl p-4 sm:p-5 text-base sm:text-lg leading-relaxed font-sans"
+                placeholder="Write anything your heart desires — stories, thoughts, poems, or dreams. Your timer begins on your first keypress and completes automatically at word 100..."
+            ></textarea>
+
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+                <p id="statusHint" class="text-xs text-sec">
+                    No forced prompts. Type freely in English &mdash; every word is checked when you finish.
+                </p>
+                <div class="flex items-center gap-2.5">
+                    <button id="resetBtn" type="button" class="gg-glass-subtle px-4 py-2.5 rounded-xl text-xs font-semibold text-sec hover:text-white transition-all cursor-pointer">
+                        Reset
+                    </button>
+                    <button id="finishEarlyBtn" type="button" class="accent-btn px-5 py-2.5 rounded-xl text-xs font-bold tracking-wide transition-all cursor-pointer">
+                        Complete Trial
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- RESULTS DASHBOARD VIEW -->
+        <section id="resultsView" class="hidden gg-glass rounded-3xl p-5 sm:p-8 relative">
+            <div class="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-white/10">
+                <div>
+                    <div class="flex items-center gap-2.5 flex-wrap">
+                        <span class="text-[11px] uppercase tracking-widest accent-text font-semibold">Trial Complete</span>
+                        <span id="newPbBadge" class="hidden pb-crown px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider flex items-center gap-1">
+                            <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                                <path d="M5 16 3 5l5.5 5L12 4l3.5 6L21 5l-2 11H5zm14 3c0 .6-.4 1-1 1H6c-.6 0-1-.4-1-1v-1h14v1z"></path>
+                            </svg>
+                            New Personal Best
+                        </span>
+                    </div>
+                    <h3 class="font-display text-2xl sm:text-3xl font-bold tracking-wider mt-1">Chronicle of Your Run</h3>
+                </div>
+
+                <div class="gg-glass-subtle rounded-2xl px-4 py-2.5 flex items-center gap-3">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-3);" aria-hidden="true">
+                        <path d="M12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2z"></path>
+                    </svg>
+                    <div>
+                        <div class="text-[10px] uppercase tracking-widest text-mut">Lore Rank</div>
+                        <div id="rankBadge" class="font-display text-base font-bold accent-text">Vessel</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Metrics Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">Net WPM</div>
+                    <div id="resNetWpm" class="font-mono-code text-2xl font-bold mt-1" style="color: var(--good);">0</div>
+                </div>
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">Gross WPM</div>
+                    <div id="resWpm" class="font-mono-code text-2xl font-bold accent-text mt-1">0</div>
+                </div>
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">CPM</div>
+                    <div id="resCpm" class="font-mono-code text-2xl font-bold mt-1">0</div>
+                </div>
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">Accuracy</div>
+                    <div id="resAccuracy" class="font-mono-code text-2xl font-bold mt-1">0%</div>
+                </div>
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">Time</div>
+                    <div id="resTime" class="font-mono-code text-2xl font-bold mt-1">0:00</div>
+                </div>
+                <div class="gg-glass-subtle rounded-2xl p-3.5 text-center">
+                    <div class="text-[10px] uppercase tracking-widest text-sec">Best Streak</div>
+                    <div id="resStreak" class="font-mono-code text-2xl font-bold accent-text mt-1">0</div>
+                </div>
+            </div>
+
+            <!-- Post-Run WPM Curve Graph -->
+            <div class="mt-5 gg-glass-subtle rounded-2xl p-4">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-[11px] uppercase tracking-widest text-sec font-semibold">Speed Curve (Gross WPM)</span>
+                    <span id="resCorrectSummary" class="text-[11px] font-mono-code text-sec">0 correct &bull; 0 incorrect</span>
+                </div>
+                <svg id="resSparkline" width="600" height="96" viewBox="0 0 600 96" preserveAspectRatio="none" class="w-full h-24" aria-label="Post-run WPM speed curve">
+                    <defs>
+                        <linearGradient id="resSparkGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="currentColor" stop-opacity="0.35"></stop>
+                            <stop offset="100%" stop-color="currentColor" stop-opacity="0.02"></stop>
+                        </linearGradient>
+                    </defs>
+                    <path id="resSparkArea" d="" fill="url(#resSparkGrad)" style="color: var(--accent-2);"></path>
+                    <path id="resSparkLine" d="" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="color: var(--accent-2);"></path>
+                </svg>
+            </div>
+
+            <!-- Spell-check status banner -->
+            <div id="checkingBanner" class="hidden mt-5 text-xs text-sec flex items-center gap-2">
+                <span class="inline-block w-2 h-2 rounded-full animate-pulse" style="background: var(--accent-2);"></span>
+                <span>Verifying English words with Dictionary API...</span>
+            </div>
+
+            <!-- Definition Popover Card -->
+            <div id="definitionBox" class="hidden mt-5 gg-glass-subtle rounded-2xl p-4">
+                <div class="flex items-start justify-between gap-3">
+                    <div>
+                        <span id="defWord" class="font-display text-lg font-bold accent-text"></span>
+                        <span id="defStatus" class="ml-2 text-xs font-semibold"></span>
+                    </div>
+                    <button id="closeDefBtn" type="button" class="text-xs text-mut hover:text-white cursor-pointer">Close</button>
+                </div>
+                <p id="defText" class="text-sm text-sec mt-1.5 leading-relaxed"></p>
+            </div>
+
+            <!-- Color-Coded Word Breakdown Chips -->
+            <div class="mt-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h4 class="text-xs uppercase tracking-widest text-sec font-semibold">Word Breakdown (Click any word for definition)</h4>
+                    <span id="breakdownCount" class="text-xs font-mono-code text-mut">0 words</span>
+                </div>
+                <div id="wordChips" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+                <button id="copySummaryBtn" type="button" class="gg-glass-subtle px-6 py-3 rounded-2xl text-sm font-semibold text-sec hover:text-white transition-all cursor-pointer flex items-center gap-2">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+                        <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+                    </svg>
+                    <span id="copySummaryLabel">Copy Result Summary</span>
+                </button>
+                <button id="tryAgainBtn" type="button" class="accent-btn px-8 py-3 rounded-2xl text-sm font-bold tracking-wide transition-all cursor-pointer">
+                    Try Again
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* =========================================================================
+               1. CONSTANTS & BUILT-IN FAST ENGLISH DICTIONARY
+            ========================================================================= */
+            const WORD_LIMIT = 100;
+            const PB_STORAGE_KEY = 'hallownest_type_pb_v1';
+
+            const COMMON_WORDS = new Set([
+                'a','about','above','after','again','against','all','am','an','and','any','are','as','at','be','because',
+                'been','before','being','below','between','both','but','by','can','could','did','do','does','doing','down',
+                'during','each','few','for','from','further','had','has','have','having','he','her','here','hers','herself',
+                'him','himself','his','how','i','if','in','into','is','it','its','itself','just','know','like','make','may',
+                'me','might','more','most','much','must','my','myself','no','nor','not','now','of','off','on','once','only',
+                'or','other','our','ours','ourselves','out','over','own','same','see','she','should','so','some','such','take',
+                'than','that','the','their','theirs','them','themselves','then','there','these','they','this','those','through',
+                'time','to','too','under','until','up','very','was','we','well','were','what','when','where','which','while',
+                'who','whom','why','will','with','would','you','your','yours','yourself','yourselves','yes','also','always',
+                'back','come','day','even','feel','find','first','get','give','go','good','great','hand','high','home','into',
+                'keep','kind','last','leave','life','light','little','live','long','look','love','man','many','mind','name',
+                'need','never','new','night','old','one','open','part','people','place','play','real','right','room','run',
+                'say','school','seem','show','small','something','start','still','story','strong','sure','tell','thing',
+                'think','thought','three','together','true','try','turn','two','use','want','water','way','week','work',
+                'world','write','writing','year','young','fast','slow','speed','type','typing','keyboard','word','words',
+                'sentence','sentences','dream','dreams','heart','soul','dark','shadow','quiet','peace','calm','focus','game',
+                'games','music','code','hello','friend','friends','happy','sad','hope','wish','power','magic','star','stars',
+                'moon','sun','sky','rain','wind','fire','earth','forest','city','road','walk','talk','read','learn','build',
+                'create','wonder','beautiful','awesome','cool','best','better','fun','nice','amazing','simple','clean','free',
+                'mode','test','check','checked','correct','wrong','win','lost','ready','begin','end','finish','done'
+            ]);
+
+            const dictCache = new Map();
+
+            /* =========================================================================
+               2. DOM REFERENCES
+            ========================================================================= */
+            const htmlEl = document.documentElement;
+            const welcomeOverlay = document.getElementById('welcomeOverlay');
+            const welcomeSparklesEl = document.getElementById('welcomeSparkles');
+            const enterSanctuaryBtn = document.getElementById('enterSanctuaryBtn');
+            const replayIntroBtn = document.getElementById('replayIntroBtn');
+            const themeButtons = document.querySelectorAll('.theme-btn');
+            const zenModeBtn = document.getElementById('zenModeBtn');
+
+            const typingView = document.getElementById('typingView');
+            const resultsView = document.getElementById('resultsView');
+            const typingInput = document.getElementById('typingInput');
+            const liveWordsEl = document.getElementById('liveWords');
+            const liveWpmEl = document.getElementById('liveWpm');
+            const liveNetWpmEl = document.getElementById('liveNetWpm');
+            const liveCpmEl = document.getElementById('liveCpm');
+            const liveTimerEl = document.getElementById('liveTimer');
+            const pbDisplay = document.getElementById('pbDisplay');
+            const focusAuraBadge = document.getElementById('focusAuraBadge');
+            const focusDot = document.getElementById('focusDot');
+            const focusLabel = document.getElementById('focusLabel');
+            const liveStreakEl = document.getElementById('liveStreak');
+            const liveSparkLine = document.getElementById('liveSparkLine');
+            const liveSparkArea = document.getElementById('liveSparkArea');
+            const progressBar = document.getElementById('progressBar');
+            const progressPercent = document.getElementById('progressPercent');
+            const statusHint = document.getElementById('statusHint');
+            const resetBtn = document.getElementById('resetBtn');
+            const finishEarlyBtn = document.getElementById('finishEarlyBtn');
+
+            const resNetWpm = document.getElementById('resNetWpm');
+            const resWpm = document.getElementById('resWpm');
+            const resCpm = document.getElementById('resCpm');
+            const resAccuracy = document.getElementById('resAccuracy');
+            const resTime = document.getElementById('resTime');
+            const resStreak = document.getElementById('resStreak');
+            const resCorrectSummary = document.getElementById('resCorrectSummary');
+            const resSparkLine = document.getElementById('resSparkLine');
+            const resSparkArea = document.getElementById('resSparkArea');
+            const newPbBadge = document.getElementById('newPbBadge');
+            const rankBadge = document.getElementById('rankBadge');
+            const checkingBanner = document.getElementById('checkingBanner');
+            const wordChips = document.getElementById('wordChips');
+            const breakdownCount = document.getElementById('breakdownCount');
+            const definitionBox = document.getElementById('definitionBox');
+            const defWord = document.getElementById('defWord');
+            const defStatus = document.getElementById('defStatus');
+            const defText = document.getElementById('defText');
+            const closeDefBtn = document.getElementById('closeDefBtn');
+            const copySummaryBtn = document.getElementById('copySummaryBtn');
+            const copySummaryLabel = document.getElementById('copySummaryLabel');
+            const tryAgainBtn = document.getElementById('tryAgainBtn');
+
+            /* =========================================================================
+               3. STATE & PERSONAL BEST
+            ========================================================================= */
+            let welcomeOpen = true;
+            let startTime = null;
+            let timerInterval = null;
+            let isFinished = false;
+            let lastKeystrokeAt = 0;
+            let wpmHistory = [];
+            let lastSampleAt = 0;
+            let currentStreak = 0;
+            let maxStreak = 0;
+            let lastSummaryText = '';
+
+            function loadPersonalBest() {
+                try {
+                    const raw = localStorage.getItem(PB_STORAGE_KEY);
+                    return raw ? JSON.parse(raw) : { netWpm: 0, accuracy: 0 };
+                } catch (_) {
+                    return { netWpm: 0, accuracy: 0 };
+                }
+            }
+
+            function savePersonalBest(netWpm, accuracy) {
+                const current = loadPersonalBest();
+                if (netWpm > current.netWpm) {
+                    const next = { netWpm, accuracy };
+                    try {
+                        localStorage.setItem(PB_STORAGE_KEY, JSON.stringify(next));
+                    } catch (_) {}
+                    renderPersonalBest(next);
+                    return true;
+                }
+                return false;
+            }
+
+            function renderPersonalBest(pb) {
+                pbDisplay.textContent = pb && pb.netWpm > 0 ? String(pb.netWpm) : '--';
+            }
+
+            /* =========================================================================
+               4. THEME SWITCHER & ZEN MODE
+            ========================================================================= */
+            function setTheme(theme) {
+                htmlEl.setAttribute('data-theme', theme);
+                themeButtons.forEach((btn) => {
+                    btn.classList.toggle('active', btn.getAttribute('data-theme-set') === theme);
+                });
+            }
+
+            themeButtons.forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    setTheme(btn.getAttribute('data-theme-set'));
+                });
+            });
+
+            zenModeBtn.addEventListener('click', () => {
+                const active = document.body.classList.toggle('zen-mode');
+                zenModeBtn.classList.toggle('active', active);
+            });
+
+            /* =========================================================================
+               5. HELIUM BROWSER-STYLE CINEMATIC WELCOME TRANSITION
+            ========================================================================= */
+            function populateWelcomeSparkles() {
+                if (!welcomeSparklesEl) return;
+                welcomeSparklesEl.innerHTML = '';
+                const count = 22;
+                for (let i = 0; i < count; i++) {
+                    const dot = document.createElement('span');
+                    dot.className = 'helium-sparkle';
+                    const size = (Math.random() * 4 + 2).toFixed(1);
+                    dot.style.width = `${size}px`;
+                    dot.style.height = `${size}px`;
+                    dot.style.left = `${(Math.random() * 92 + 4).toFixed(1)}%`;
+                    dot.style.top = `${(Math.random() * 88 + 6).toFixed(1)}%`;
+                    dot.style.setProperty('--dur', `${(Math.random() * 7 + 7).toFixed(1)}s`);
+                    dot.style.setProperty('--delay', `${(Math.random() * 5).toFixed(1)}s`);
+                    welcomeSparklesEl.appendChild(dot);
+                }
+            }
+
+            function showWelcomeOverlay() {
+                welcomeOpen = true;
+                populateWelcomeSparkles();
+                document.body.classList.remove('studio-ready');
+                welcomeOverlay.classList.remove('hidden-overlay', 'exiting', 'revealed');
+                void welcomeOverlay.offsetWidth;
+                requestAnimationFrame(() => welcomeOverlay.classList.add('revealed'));
+            }
+
+            function dismissWelcomeOverlay() {
+                if (!welcomeOpen) return;
+                welcomeOpen = false;
+                welcomeOverlay.classList.add('exiting');
+                document.body.classList.add('studio-ready');
+                setTimeout(() => {
+                    welcomeOverlay.classList.add('hidden-overlay');
+                    if (!isFinished) typingInput.focus();
+                }, 1220);
+            }
+
+            enterSanctuaryBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                dismissWelcomeOverlay();
+            });
+
+            welcomeOverlay.addEventListener('click', dismissWelcomeOverlay);
+            replayIntroBtn.addEventListener('click', showWelcomeOverlay);
+
+            window.addEventListener('keydown', (e) => {
+                if (welcomeOpen && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    dismissWelcomeOverlay();
+                }
+            });
+
+            /* =========================================================================
+               6. AMBIENT FLOATING SPORES CANVAS
+            ========================================================================= */
+            const canvas = document.getElementById('sporeCanvas');
+            const ctx = canvas.getContext('2d');
+            let spores = [];
+
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+
+            function initSpores() {
+                resizeCanvas();
+                const count = Math.min(48, Math.floor((canvas.width * canvas.height) / 26000));
+                spores = Array.from({ length: count }, () => ({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    r: Math.random() * 2.2 + 0.6,
+                    vx: (Math.random() - 0.5) * 0.28,
+                    vy: -(Math.random() * 0.35 + 0.12),
+                    alpha: Math.random() * 0.45 + 0.12
+                }));
+            }
+
+            function animateSpores() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                const isCat = htmlEl.getAttribute('data-theme') === 'catppuccin';
+                const color = isCat ? '203, 166, 247' : '125, 207, 255';
+
+                for (const s of spores) {
+                    s.x += s.vx;
+                    s.y += s.vy;
+                    if (s.y < -10) {
+                        s.y = canvas.height + 10;
+                        s.x = Math.random() * canvas.width;
+                    }
+                    if (s.x < -10) s.x = canvas.width + 10;
+                    if (s.x > canvas.width + 10) s.x = -10;
+
+                    ctx.beginPath();
+                    ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(${color}, ${s.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(animateSpores);
+            }
+
+            window.addEventListener('resize', resizeCanvas);
+
+            /* =========================================================================
+               7. TYPING LOGIC, SPEED FORMULAS & SPARKLINE
+            ========================================================================= */
+            function extractWords(text) {
+                return text.trim().split(/\s+/).filter(Boolean);
+            }
+
+            function cleanWord(raw) {
+                return raw.replace(/^[^a-zA-Z]+|[^a-zA-Z]+$/g, '').toLowerCase();
+            }
+
+            function formatTime(seconds) {
+                const mins = Math.floor(seconds / 60);
+                const secs = Math.floor(seconds % 60);
+                return `${mins}:${secs.toString().padStart(2, '0')}`;
+            }
+
+            function startTimer() {
+                if (startTime !== null) return;
+                startTime = Date.now();
+                lastSampleAt = 0;
+                timerInterval = setInterval(updateLiveStats, 250);
+            }
+
+            function renderSparkline(lineEl, areaEl, samples, width, height) {
+                if (!lineEl || !areaEl || samples.length < 2) {
+                    if (lineEl) lineEl.setAttribute('d', '');
+                    if (areaEl) areaEl.setAttribute('d', '');
+                    return;
+                }
+                const maxVal = Math.max(40, ...samples) * 1.15;
+                const stepX = width / (samples.length - 1);
+                const pts = samples.map((val, i) => {
+                    const x = (i * stepX).toFixed(1);
+                    const y = (height - 4 - (val / maxVal) * (height - 10)).toFixed(1);
+                    return { x, y };
+                });
+                const lineD = pts.map((p, i) => `${i === 0 ? 'M' : 'L'}${p.x},${p.y}`).join(' ');
+                const areaD = `${lineD} L${width},${height} L0,${height} Z`;
+                lineEl.setAttribute('d', lineD);
+                areaEl.setAttribute('d', areaD);
+            }
+
+            function updateFocusAura(now) {
+                const idleMs = lastKeystrokeAt ? now - lastKeystrokeAt : 99999;
+                const inFlow = startTime !== null && idleMs < 1400 && currentStreak >= 3;
+                const intense = inFlow && currentStreak >= 10;
+
+                typingInput.classList.toggle('aura-active', inFlow);
+                progressBar.classList.toggle('aura-boost', intense);
+
+                if (intense) {
+                    focusDot.style.background = 'var(--accent-2)';
+                    focusDot.style.boxShadow = '0 0 10px var(--soul-glow)';
+                    focusLabel.textContent = 'Aura: Radiant';
+                    focusAuraBadge.style.borderColor = 'var(--accent-2)';
+                } else if (inFlow) {
+                    focusDot.style.background = 'var(--good)';
+                    focusDot.style.boxShadow = '0 0 8px var(--good)';
+                    focusLabel.textContent = 'Aura: Focused';
+                    focusAuraBadge.style.borderColor = 'var(--good-border)';
+                } else {
+                    focusDot.style.background = 'var(--text-muted)';
+                    focusDot.style.boxShadow = 'none';
+                    focusLabel.textContent = 'Aura: Calm';
+                    focusAuraBadge.style.borderColor = 'var(--glass-border-inner)';
+                }
+            }
+
+            function estimateLiveCorrectChars(words) {
+                let correctChars = 0;
+                for (let i = 0; i < words.length; i++) {
+                    const raw = words[i];
+                    const cleaned = cleanWord(raw);
+                    if (!cleaned || COMMON_WORDS.has(cleaned)) {
+                        correctChars += raw.length + (i < words.length - 1 ? 1 : 0);
+                    } else {
+                        const cached = dictCache.get(cleaned);
+                        if (cached ? cached.valid : true) {
+                            correctChars += raw.length + (i < words.length - 1 ? 1 : 0);
+                        }
+                    }
+                }
+                return correctChars;
+            }
+
+            function updateLiveStats() {
+                const now = Date.now();
+                const rawText = typingInput.value;
+                const words = extractWords(rawText);
+                const wordCount = Math.min(words.length, WORD_LIMIT);
+                const elapsedSec = startTime ? (now - startTime) / 1000 : 0;
+
+                // Industry-standard formulas guarded against elapsedSeconds < 1
+                const safeElapsedMin = elapsedSec >= 1 ? elapsedSec / 60 : 0;
+                const totalChars = rawText.length;
+                const grossWpm = safeElapsedMin > 0 ? Math.round((totalChars / 5) / safeElapsedMin) : 0;
+                const estCorrectChars = estimateLiveCorrectChars(words.slice(0, WORD_LIMIT));
+                const netWpm = safeElapsedMin > 0 ? Math.round((estCorrectChars / 5) / safeElapsedMin) : 0;
+                const cpm = safeElapsedMin > 0 ? Math.round(totalChars / safeElapsedMin) : 0;
+
+                const pct = Math.min(100, Math.round((wordCount / WORD_LIMIT) * 100));
+                const remaining = Math.max(0, WORD_LIMIT - wordCount);
+
+                liveWordsEl.textContent = wordCount;
+                liveWpmEl.textContent = grossWpm;
+                liveNetWpmEl.textContent = netWpm;
+                liveCpmEl.textContent = cpm;
+                liveTimerEl.textContent = formatTime(elapsedSec);
+                liveStreakEl.textContent = currentStreak;
+                progressBar.style.width = `${pct}%`;
+                progressPercent.textContent = `${pct}% \u2022 ${remaining} word${remaining === 1 ? '' : 's'} remaining`;
+
+                updateFocusAura(now);
+
+                if (safeElapsedMin > 0 && now - lastSampleAt >= 800) {
+                    lastSampleAt = now;
+                    wpmHistory.push(grossWpm);
+                    if (wpmHistory.length > 60) wpmHistory.shift();
+                    renderSparkline(liveSparkLine, liveSparkArea, wpmHistory, 320, 40);
+                }
+            }
+
+            function handleInput() {
+                if (isFinished) return;
+                const now = Date.now();
+                const value = typingInput.value;
+
+                if (value.trim().length > 0 && startTime === null) {
+                    startTimer();
+                }
+
+                if (lastKeystrokeAt && now - lastKeystrokeAt > 2600) {
+                    currentStreak = 0;
+                }
+                lastKeystrokeAt = now;
+
+                const words = extractWords(value);
+                if (words.length > 0) {
+                    currentStreak = Math.min(WORD_LIMIT, words.length);
+                    if (currentStreak > maxStreak) maxStreak = currentStreak;
+                }
+
+                if (words.length > WORD_LIMIT) {
+                    typingInput.value = words.slice(0, WORD_LIMIT).join(' ');
+                    updateLiveStats();
+                    finishTrial();
+                    return;
+                }
+
+                if (words.length === WORD_LIMIT && /\s$/.test(value)) {
+                    typingInput.value = words.slice(0, WORD_LIMIT).join(' ');
+                    updateLiveStats();
+                    finishTrial();
+                    return;
+                }
+
+                updateLiveStats();
+            }
+
+            function resetGame() {
+                isFinished = false;
+                startTime = null;
+                lastKeystrokeAt = 0;
+                wpmHistory = [];
+                lastSampleAt = 0;
+                currentStreak = 0;
+                maxStreak = 0;
+
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+
+                typingInput.value = '';
+                typingInput.classList.remove('aura-active');
+                progressBar.classList.remove('aura-boost');
+                liveWordsEl.textContent = '0';
+                liveWpmEl.textContent = '0';
+                liveNetWpmEl.textContent = '0';
+                liveCpmEl.textContent = '0';
+                liveTimerEl.textContent = '0:00';
+                liveStreakEl.textContent = '0';
+                liveSparkLine.setAttribute('d', '');
+                liveSparkArea.setAttribute('d', '');
+                progressBar.style.width = '0%';
+                progressPercent.textContent = '0% \u2022 100 words remaining';
+                statusHint.textContent = 'No forced prompts. Type freely in English \u2014 every word is checked when you finish.';
+
+                updateFocusAura(Date.now());
+                newPbBadge.classList.add('hidden');
+                definitionBox.classList.add('hidden');
+                resultsView.classList.add('hidden');
+                typingView.classList.remove('hidden');
+                typingInput.focus();
+            }
+
+            /* =========================================================================
+               8. ENGLISH SPELL CHECKER (Local Fast Dict + Live Dictionary API)
+            ========================================================================= */
+            async function checkWordValidity(word) {
+                const cleaned = cleanWord(word);
+                if (!cleaned) return { valid: true, def: 'Punctuation / non-alphabetic token.' };
+
+                if (dictCache.has(cleaned)) {
+                    return dictCache.get(cleaned);
+                }
+
+                if (COMMON_WORDS.has(cleaned)) {
+                    const entry = { valid: true, def: null };
+                    dictCache.set(cleaned, entry);
+                    return entry;
+                }
+
+                try {
+                    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleaned)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const firstDef = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition || 'Valid English word.';
+                        const entry = { valid: true, def: firstDef };
+                        dictCache.set(cleaned, entry);
+                        return entry;
+                    }
+                    const entry = { valid: false, def: 'No entry found in the English dictionary.' };
+                    dictCache.set(cleaned, entry);
+                    return entry;
+                } catch (_) {
+                    return { valid: false, def: 'Could not reach dictionary service to verify this word.' };
+                }
+            }
+
+            async function fetchDefinitionForDisplay(rawWord, isValid) {
+                const cleaned = cleanWord(rawWord);
+                if (!cleaned) return;
+
+                defWord.textContent = rawWord;
+                defStatus.textContent = isValid ? 'Valid English Word' : 'Not Found';
+                defStatus.style.color = isValid ? 'var(--good)' : 'var(--bad)';
+                defText.textContent = 'Looking up definition...';
+                definitionBox.classList.remove('hidden');
+
+                const cached = dictCache.get(cleaned);
+                if (cached && cached.def) {
+                    defText.textContent = cached.def;
+                    return;
+                }
+
+                try {
+                    const res = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${encodeURIComponent(cleaned)}`);
+                    if (res.ok) {
+                        const data = await res.json();
+                        const firstDef = data?.[0]?.meanings?.[0]?.definitions?.[0]?.definition || 'Valid English word.';
+                        dictCache.set(cleaned, { valid: true, def: firstDef });
+                        defText.textContent = firstDef;
+                    } else {
+                        defText.textContent = 'No definition found in the English dictionary.';
+                    }
+                } catch (_) {
+                    defText.textContent = 'Unable to load definition (offline or API unavailable).';
+                }
+            }
+
+            function computeLoreRank(wpm, accuracy) {
+                if (wpm >= 95 && accuracy >= 96) return 'Shade Lord';
+                if (wpm >= 75 && accuracy >= 92) return 'Pale King';
+                if (wpm >= 55 && accuracy >= 88) return 'Nailmaster';
+                if (wpm >= 35) return 'Vessel';
+                return 'Wanderer';
+            }
+
+            async function finishTrial() {
+                const rawText = typingInput.value.trim();
+                const rawWords = extractWords(rawText).slice(0, WORD_LIMIT);
+
+                if (rawWords.length === 0) {
+                    statusHint.textContent = 'Type at least one word before completing the trial!';
+                    typingInput.focus();
+                    return;
+                }
+
+                isFinished = true;
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+
+                const elapsedSec = startTime ? Math.max(1, (Date.now() - startTime) / 1000) : 1;
+                const elapsedMin = elapsedSec / 60;
+                const totalChars = rawText.length;
+                const grossWpm = Math.round((totalChars / 5) / elapsedMin);
+                const cpm = Math.round(totalChars / elapsedMin);
+
+                resWpm.textContent = grossWpm;
+                resCpm.textContent = cpm;
+                resNetWpm.textContent = '...';
+                resTime.textContent = formatTime(elapsedSec);
+                resStreak.textContent = maxStreak;
+                breakdownCount.textContent = `${rawWords.length} word${rawWords.length === 1 ? '' : 's'}`;
+
+                if (wpmHistory.length < 2) {
+                    wpmHistory = [Math.max(1, Math.round(grossWpm * 0.75)), grossWpm];
+                }
+                renderSparkline(resSparkLine, resSparkArea, wpmHistory, 600, 96);
+
+                typingView.classList.add('hidden');
+                resultsView.classList.remove('hidden');
+                definitionBox.classList.add('hidden');
+                newPbBadge.classList.add('hidden');
+                wordChips.innerHTML = '';
+                checkingBanner.classList.remove('hidden');
+
+                const results = await Promise.all(
+                    rawWords.map(async (raw) => {
+                        const check = await checkWordValidity(raw);
+                        return { raw, valid: check.valid };
+                    })
+                );
+
+                checkingBanner.classList.add('hidden');
+
+                let correctCount = 0;
+                let incorrectCount = 0;
+                let correctWordChars = 0;
+
+                for (let i = 0; i < results.length; i++) {
+                    const item = results[i];
+                    if (item.valid) {
+                        correctCount++;
+                        correctWordChars += item.raw.length + (i < results.length - 1 ? 1 : 0);
+                    } else {
+                        incorrectCount++;
+                    }
+
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.textContent = item.raw;
+                    chip.className = `word-chip px-3 py-1 rounded-xl text-xs sm:text-sm font-medium cursor-pointer ${item.valid ? 'correct' : 'incorrect'}`;
+                    chip.addEventListener('click', () => fetchDefinitionForDisplay(item.raw, item.valid));
+                    wordChips.appendChild(chip);
+                }
+
+                const netWpm = Math.round((correctWordChars / 5) / elapsedMin);
+                const accuracy = rawWords.length > 0 ? Math.round((correctCount / rawWords.length) * 100) : 0;
+                const rank = computeLoreRank(netWpm, accuracy);
+
+                resNetWpm.textContent = netWpm;
+                resAccuracy.textContent = `${accuracy}%`;
+                resCorrectSummary.textContent = `${correctCount} correct \u2022 ${incorrectCount} incorrect`;
+                rankBadge.textContent = rank;
+
+                const isNewPb = savePersonalBest(netWpm, accuracy);
+                if (isNewPb) {
+                    newPbBadge.classList.remove('hidden');
+                }
+
+                lastSummaryText = [
+                    'Hallownest Type — FreeType Studio',
+                    `Net WPM: ${netWpm} | Gross WPM: ${grossWpm} | CPM: ${cpm}`,
+                    `Accuracy: ${accuracy}% (${correctCount}/${rawWords.length} words)`,
+                    `Time: ${formatTime(elapsedSec)} | Best Streak: ${maxStreak}`,
+                    `Lore Rank: ${rank}${isNewPb ? ' (New Personal Best!)' : ''}`
+                ].join('\n');
+            }
+
+            function copyResultSummary() {
+                if (!lastSummaryText) return;
+                const textarea = document.createElement('textarea');
+                textarea.value = lastSummaryText;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    copySummaryLabel.textContent = 'Copied!';
+                    setTimeout(() => {
+                        copySummaryLabel.textContent = 'Copy Result Summary';
+                    }, 1800);
+                } catch (_) {
+                    copySummaryLabel.textContent = 'Copy failed';
+                    setTimeout(() => {
+                        copySummaryLabel.textContent = 'Copy Result Summary';
+                    }, 1800);
+                }
+                document.body.removeChild(textarea);
+            }
+
+            /* =========================================================================
+               9. EVENT LISTENERS & INITIALIZATION
+            ========================================================================= */
+            typingInput.addEventListener('input', handleInput);
+            resetBtn.addEventListener('click', resetGame);
+            tryAgainBtn.addEventListener('click', resetGame);
+            finishEarlyBtn.addEventListener('click', finishTrial);
+            copySummaryBtn.addEventListener('click', copyResultSummary);
+            closeDefBtn.addEventListener('click', () => definitionBox.classList.add('hidden'));
+
+            window.addEventListener('load', () => {
+                renderPersonalBest(loadPersonalBest());
+                initSpores();
+                animateSpores();
+                showWelcomeOverlay();
+            });
+        })();
+    </script>
+</body>
+</html>
