@@ -9,8 +9,8 @@
     <meta name="description" content="Study Arcade Hub is a platform to focus, code, and play. Created by Abhay Sharma and Naitik." />
     
     <!-- Google Search mein website ka symbol (Favicon) dikhane ke liye -->
-    <link rel="icon" type="image/png" href="/images/study_arcade_symbol.png" />
-    <link rel="apple-touch-icon" href="/images/study_arcade_symbol.png" />
+    <link id="site-favicon" rel="icon" type="image/png" href="/images/study_arcade_symbol.png" />
+    <link id="site-apple-icon" rel="apple-touch-icon" href="/images/study_arcade_symbol.png" />
     
     <!-- Social media aur Google ko site ka naam batane ke liye -->
     <meta property="og:site_name" content="Study Arcade Hub" />
@@ -35,7 +35,9 @@
           <li>play</li>
         </ul>
       </div>
-      <div class="middel_icon">&lt;/&gt;</div>
+      <div class="middel_icon" aria-label="Study Arcade logo">
+        <img id="siteLogo" src="images/logo.png" alt="Study Arcade logo" />
+      </div>
       <div class="created">
         <h2>website creator</h2>
         <p>this website is created by :-</p>
@@ -62,5 +64,21 @@
        <td><button onclick="window.location.href='game.html'">KEY GAME</button></td>
      </tr>
     </table>
+    <script>
+      const logoChoices = [
+        "images/logo.png",
+        "images/study_arcade_symbol.png",
+        "images/c_image.png"
+      ];
+      const selectedLogo = logoChoices[Math.floor(Math.random() * logoChoices.length)];
+      const siteLogo = document.getElementById("siteLogo");
+
+      siteLogo.src = selectedLogo;
+
+      if (selectedLogo !== "images/c_image.png") {
+        document.getElementById("site-favicon").href = selectedLogo;
+        document.getElementById("site-apple-icon").href = selectedLogo;
+      }
+    </script>
   </body>
 </html>
