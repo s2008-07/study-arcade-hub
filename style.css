@@ -148,3 +148,18 @@ button{
 td {
     text-align: center;
 }
+.intro-animation {
+    width: 100%;
+    max-width: 1000px;
+    margin: 30px auto;
+    overflow: hidden;
+    border-radius: 20px;
+    box-shadow: 0 0 30px #a855f755;
+}
+
+.intro-animation video {
+    width: 100%;
+    height: auto;
+    display: block;
+    object-fit: cover;
+}
